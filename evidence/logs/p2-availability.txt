@@ -1,0 +1,15 @@
+P2 measured availability, generated 2026-11-28 15:03 UTC
+Scope: 10-day window, synthetic load (~4.9 req/s, in-cluster loadgen) on a test FastAPI service, single-node kind cluster, server-side Prometheus counters. A 10-day measurement, not a 28-day SLO result.
+
+Requests by handler and status, 10d (increase() extrapolates, counts are approximate):
+  {'handler': '/', 'status': '2xx'} 4189526.7348391465
+  {'handler': '/metrics', 'status': '2xx'} 57600
+
+Availability, 10d (1 = 100%):
+  {} 1
+
+Scrape coverage, 10d (1 = every scrape succeeded):
+  {'container': 'sample-app', 'endpoint': 'http', 'instance': '10.244.0.5:8000', 'job': 'sample-app', 'namespace': 'monitoring', 'pod': 'sample-app-77599c57d7-mr49q', 'service': 'sample-app'} 1
+
+Scrape samples in window (57600 = full 10d at 15s interval):
+  {'container': 'sample-app', 'endpoint': 'http', 'instance': '10.244.0.5:8000', 'job': 'sample-app', 'namespace': 'monitoring', 'pod': 'sample-app-77599c57d7-mr49q', 'service': 'sample-app'} 57600

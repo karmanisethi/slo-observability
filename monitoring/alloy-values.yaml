@@ -1,0 +1,66 @@
+# Alloy: runs on the node, reads every pod's log files, sends them to Loki.
+alloy:
+  mounts:
+    varlog: true               # lets Alloy read /var/log/pods on the node
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  configMap:
+    content: |
+      // 1. Find all pods through the Kubernetes API
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // 2. Turn pod details into Loki labels, and point at each container's log file
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          target_label  = "app"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+          separator     = "/"
+          target_label  = "__path__"
+          replacement   = "/var/log/pods/*$1/*.log"
+        }
+      }
+
+      // 3. Find the actual files and read them
+      local.file_match "pod_logs" {
+        path_targets = discovery.relabel.pod_logs.output
+      }
+
+      loki.source.file "pod_logs" {
+        targets    = local.file_match.pod_logs.targets
+        forward_to = [loki.process.pod_logs.receiver]
+      }
+
+      // 4. Strip the container runtime prefix from each line
+      loki.process "pod_logs" {
+        stage.cri {}
+        forward_to = [loki.write.local.receiver]
+      }
+
+      // 5. Send to Loki
+      loki.write "local" {
+        endpoint {
+          url = "http://loki:3100/loki/api/v1/push"
+        }
+      }

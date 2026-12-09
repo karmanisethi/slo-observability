@@ -1,0 +1,50 @@
+# Loki in single binary mode: one pod does everything. Small and easy to explain.
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false          # one tenant, no login
+  commonConfig:
+    replication_factor: 1      # one copy of the data
+  storage:
+    type: filesystem           # data on the pod's own disk, no S3
+  schemaConfig:
+    configs:
+      - from: "2024-01-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 2Gi                  # kind's default storage class
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi              # cap, so it can't eat the 8 GB box
+
+# Turn off everything single binary mode does not need
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+gateway:
+  enabled: false
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+minio:
+  enabled: false

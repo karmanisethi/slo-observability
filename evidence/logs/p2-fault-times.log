@@ -1,0 +1,24 @@
+2026-11-28 15:24:32 UTC errors ON
+2026-11-28 15:30:22 UTC errors OFF (false start, no 5xx on /)
+2026-11-28 16:35:25 UTC worktraffic started
+2026-11-28 16:37:27 UTC errors ON
+2026-11-28 16:39:43 UTC payload saved: fastburn
+2026-11-28 16:40:57 UTC note: 16:39:43 grab was before fast burn fired, files renamed to prefire
+2026-11-28 16:42:24 UTC payload saved: fastburn
+2026-11-28 16:46:04 UTC errors OFF
+2026-11-28 16:59:04 UTC latency ON
+2026-11-28 17:07:28 UTC payload saved: latency
+2026-11-28 17:11:10 UTC latency OFF
+2026-11-28 17:18:05 UTC worktraffic deleted
+2026-11-28 17:18:20 UTC loadgen scaled to 0
+2026-11-28 17:21:18 UTC loadgen scaled to 0
+2026-11-28 17:32:33 UTC payload saved: notraffic
+2026-11-28 17:32:33 UTC loadgen scaled to 1
+2026-11-29 10:15:47 UTC sample-app pod deleted
+2026-11-29 10:15:47 UTC sample-app back Ready
+2026-11-29 10:28:43 UTC payload saved: podcrash
+2026-12-08 18:55:37 UTC slowburn: errors ON, worktraffic 1 loop every 10s
+2026-12-08 19:43:03 UTC loadgen v2 applied (wget -T 5, FAIL lines, heartbeat)
+2026-12-08 20:20:56 UTC payload saved: slowburn
+2026-12-08 20:25:13 UTC slowburn: errors OFF, worktraffic deleted
+2026-12-08 20:27:54 UTC stallcheck: deleting pod/sample-app-77599c57d7-htm6b

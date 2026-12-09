@@ -1,0 +1,60 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: slo-burn-rate-rules
+  namespace: monitoring
+  labels:
+    release: kube-prom
+spec:
+  groups:
+    - name: slo-recording-rules
+      rules:
+        - record: slo:requests:rate5m
+          expr: sum(rate(http_requests_total{job="sample-app"}[5m]))
+        - record: slo:errors:rate5m
+          expr: sum(rate(http_requests_total{job="sample-app", status="5xx"}[5m]))
+        - record: slo:error_ratio:rate5m
+          expr: slo:errors:rate5m / slo:requests:rate5m
+        - record: slo:requests:rate1h
+          expr: sum(rate(http_requests_total{job="sample-app"}[1h]))
+        - record: slo:errors:rate1h
+          expr: sum(rate(http_requests_total{job="sample-app", status="5xx"}[1h]))
+        - record: slo:error_ratio:rate1h
+          expr: slo:errors:rate1h / slo:requests:rate1h
+        - record: slo:requests:rate6h
+          expr: sum(rate(http_requests_total{job="sample-app"}[6h]))
+        - record: slo:errors:rate6h
+          expr: sum(rate(http_requests_total{job="sample-app", status="5xx"}[6h]))
+        - record: slo:error_ratio:rate6h
+          expr: slo:errors:rate6h / slo:requests:rate6h
+        - record: slo:requests:rate3d
+          expr: sum(rate(http_requests_total{job="sample-app"}[3d]))
+        - record: slo:errors:rate3d
+          expr: sum(rate(http_requests_total{job="sample-app", status="5xx"}[3d]))
+        - record: slo:error_ratio:rate3d
+          expr: slo:errors:rate3d / slo:requests:rate3d
+        - record: slo:latency_p95:rate5m
+          expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job="sample-app"}[5m])) by (le))
+    - name: slo-burn-rate-alerts
+      rules:
+        - alert: ErrorBudgetBurnFast
+          expr: slo:error_ratio:rate1h > (14.4 * 0.001) and slo:error_ratio:rate5m > (14.4 * 0.001)
+          for: 2m
+          labels:
+            severity: page
+          annotations:
+            summary: "Fast burn (14.4x) - budget gone in ~2 days at this rate"
+        - alert: ErrorBudgetBurnSlow
+          expr: slo:error_ratio:rate3d > (1 * 0.001) and slo:error_ratio:rate6h > (1 * 0.001)
+          for: 1h
+          labels:
+            severity: ticket
+          annotations:
+            summary: "Slow burn (1x) - on track to exhaust exactly at 28 days"
+        - alert: HighLatencyP95
+          expr: slo:latency_p95:rate5m > 0.5
+          for: 5m
+          labels:
+            severity: page
+          annotations:
+            summary: "P95 latency above 500ms SLO target"
